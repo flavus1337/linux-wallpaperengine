@@ -7,6 +7,7 @@
 #include <sys/stat.h>
 
 std::vector<std::string> appDirectoryPaths = {
+    "Library/Application Support/Steam/steamapps/common",
     ".steam/steam/steamapps/common",
     ".local/share/Steam/steamapps/common",
     ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common",
@@ -14,6 +15,7 @@ std::vector<std::string> appDirectoryPaths = {
 };
 
 std::vector<std::string> workshopDirectoryPaths = {
+    "Library/Application Support/Steam/steamapps/workshop/content",
     ".local/share/Steam/steamapps/workshop/content",
     ".steam/steam/steamapps/workshop/content",
     ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/workshop/content",

@@ -1,5 +1,7 @@
 #include <csignal>
+#include <cstdio>
 #include <iostream>
+#include <unistd.h>
 
 #include "WallpaperEngine/Application/ApplicationContext.h"
 #include "WallpaperEngine/Application/WallpaperApplication.h"
@@ -69,6 +71,13 @@ int main (int argc, char* argv[]) {
 	std::signal (SIGKILL, SIG_DFL);
 
 	delete app;
+
+#ifdef __APPLE__
+	// ponytail: skip static destructors — glslang's global mutex teardown
+	// order aborts under libc++ (ShFinalize crash on exit)
+	fflush (nullptr);
+	_exit (0);
+#endif
 
 	return 0;
     } catch (const std::exception& e) {

@@ -178,6 +178,10 @@ std::pair<std::string, std::string> GLSLContext::toGlsl (const std::string& vert
     spirv_cross::CompilerGLSL::Options options;
     options.version = 330;
     options.es = false;
+#ifdef __APPLE__
+    // ponytail: macOS GL 4.1 has no 420pack — drop layout(binding); samplers are assigned by name at runtime
+    options.enable_420pack_extension = false;
+#endif
     vertexCompiler.set_common_options (options);
 
     spirv.clear ();

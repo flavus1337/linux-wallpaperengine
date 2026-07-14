@@ -15,7 +15,14 @@
 #include "WallpaperEngine/Audio/Drivers/SDLAudioDriver.h"
 
 #include "WallpaperEngine/Input/InputContext.h"
+// ponytail: no CEF on macOS — web wallpapers unsupported there
+#ifndef __APPLE__
 #include "WallpaperEngine/WebBrowser/WebBrowserContext.h"
+#else
+namespace WallpaperEngine::WebBrowser {
+class WebBrowserContext;
+}
+#endif
 
 #include "WallpaperEngine/Data/Model/Types.h"
 #include "WallpaperEngine/Media/MediaSource.h"
@@ -174,7 +181,16 @@ private:
     std::unique_ptr<WallpaperEngine::Render::RenderContext> m_renderContext = nullptr;
     std::unique_ptr<WallpaperEngine::Render::Drivers::VideoDriver> m_videoDriver = nullptr;
     std::unique_ptr<WallpaperEngine::Render::Drivers::Detectors::FullScreenDetector> m_fullScreenDetector = nullptr;
+#ifndef __APPLE__
     std::unique_ptr<WallpaperEngine::WebBrowser::WebBrowserContext> m_browserContext = nullptr;
+#endif
+    WallpaperEngine::WebBrowser::WebBrowserContext* browserContext () const {
+#ifndef __APPLE__
+        return m_browserContext.get ();
+#else
+        return nullptr;
+#endif
+    }
     std::unique_ptr<WallpaperEngine::Media::MediaSource> m_mediaSource = nullptr;
     std::mt19937 m_playlistRng { std::random_device {}() };
     bool m_isPaused = false;

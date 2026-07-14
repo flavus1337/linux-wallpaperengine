@@ -6,10 +6,14 @@
 #include "WallpaperEngine/Render/Drivers/Output/X11Output.h"
 #endif
 
-#define GLFW_EXPOSE_NATIVE_X11
 #include "WallpaperEngine/Debugging/CallStack.h"
 
+#ifndef __APPLE__
+#define GLFW_EXPOSE_NATIVE_X11
 #include <GLFW/glfw3native.h>
+#else
+extern "C" void wpe_macos_make_desktop_window (GLFWwindow*);
+#endif
 
 #include <unistd.h>
 
@@ -53,6 +57,13 @@ GLFWOpenGLDriver::GLFWOpenGLDriver (const char* windowTitle, ApplicationContext&
     if (this->m_window == nullptr) {
 	sLog.exception ("Cannot create window");
     }
+
+#ifdef __APPLE__
+    // ponytail: env-var toggle until this grows a proper CLI flag
+    if (getenv ("WPE_MACOS_DESKTOP") != nullptr) {
+	wpe_macos_make_desktop_window (this->m_window);
+    }
+#endif
 
     // make context current, required for glew initialization
     glfwMakeContextCurrent (this->m_window);

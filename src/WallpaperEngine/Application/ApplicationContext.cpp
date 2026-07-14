@@ -16,6 +16,10 @@
 
 #include <argparse/argparse.hpp>
 
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+
 #define WORKSHOP_APP_ID 431960
 #define APP_DIRECTORY "wallpaper_engine"
 
@@ -726,7 +730,15 @@ void ApplicationContext::validateAssets () {
 	this->settings.general.assets = Steam::FileSystem::appDirectory (APP_DIRECTORY, "assets");
     } catch (std::runtime_error&) {
 	// set current path as assets' folder
+#ifdef __APPLE__
+	char pathbuf [4096];
+	uint32_t bufsize = sizeof (pathbuf);
+	if (_NSGetExecutablePath (pathbuf, &bufsize) != 0)
+	    sLog.exception ("Cannot determine executable path to locate assets");
+	this->settings.general.assets = std::filesystem::canonical (pathbuf).parent_path () / "assets";
+#else
 	this->settings.general.assets = std::filesystem::canonical ("/proc/self/exe").parent_path () / "assets";
+#endif
     }
 }
 

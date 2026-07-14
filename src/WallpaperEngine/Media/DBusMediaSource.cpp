@@ -62,7 +62,10 @@ DBusMediaSource::DBusMediaSource (std::chrono::milliseconds updateInterval) : Me
     this->m_connection = dbus_bus_get (DBUS_BUS_SESSION, &err);
 
     if (!this->m_connection) {
-	sLog.exception ("Could not connect to DBus: ", err.message);
+	// ponytail: no session bus on macOS — media integration just stays inactive
+	sLog.error ("Could not connect to DBus, media integration disabled: ", err.message);
+	dbus_error_free (&err);
+	return;
     }
 
     dbus_connection_add_filter (this->m_connection, dbus_message_filter, this, nullptr);
@@ -79,6 +82,9 @@ DBusMediaSource::DBusMediaSource (std::chrono::milliseconds updateInterval) : Me
 }
 
 DBusMediaSource::~DBusMediaSource () {
+    if (!this->m_connection)
+	return;
+
     dbus_connection_remove_filter (this->m_connection, dbus_message_filter, this);
 
     dbus_connection_unref (this->m_connection);
@@ -220,6 +226,9 @@ void DBusMediaSource::parsePosition (DBusMessageIter& variant) {
 void DBusMediaSource::update () {
     this->MediaSource::update ();
 
+    if (!this->m_connection)
+	return;
+
     // drain any dbus events
     dbus_connection_read_write (this->m_connection, 0);
 
@@ -231,6 +240,9 @@ DBusMessage* DBusMediaSource::dbusMessage (
     const char* bus_name, const char* path, const char* interface, const char* method, const char* iface,
     const char* prop
 ) {
+    if (!m_connection)
+	return nullptr;
+
     DBusError err;
     dbus_error_init (&err);
 
