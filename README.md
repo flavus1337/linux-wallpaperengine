@@ -80,6 +80,68 @@ yay -S linux-wallpaperengine-git
 
 ---
 
+## 🍎 macOS (this fork)
+
+This fork adds a native macOS port: the engine builds and runs on macOS (tested on
+Apple Silicon, macOS 26) and can render animated scene wallpapers as your desktop
+background — behind icons, across Spaces, one renderer per screen.
+
+Differences from Linux: web wallpapers (CEF) are excluded, audio-reactive wallpapers
+don't react (no PulseAudio), and there is no fullscreen-pause detector yet.
+
+### Build
+
+```bash
+brew install cmake pkgconf glfw glew sdl2 mpv ffmpeg lz4 freetype glm dbus pulseaudio
+git clone --recurse-submodules https://github.com/flavus1337/linux-wallpaperengine.git
+cd linux-wallpaperengine
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/opt/homebrew
+cmake --build build -j
+```
+
+### Assets
+
+The engine needs Wallpaper Engine's `assets` folder. If you own Wallpaper Engine on
+Steam, download the app files with steamcmd (`brew install steamcmd`):
+
+```bash
+steamcmd +@sSteamCmdForcePlatformType windows \
+  +force_install_dir "$HOME/Library/Application Support/Steam/steamapps/common/wallpaper_engine" \
+  +login <your_steam_user> +app_update 431960 +quit
+```
+
+That location is auto-detected; `--assets-dir` works as usual otherwise.
+
+### Run
+
+As a regular window (for testing):
+
+```bash
+build/output/linux-wallpaperengine --window 0x0x1280x720 --silent --noautomute --no-audio-processing <wallpaper-id-or-path>
+```
+
+As your desktop wallpaper:
+
+```bash
+WPE_MACOS_DESKTOP=1 build/output/linux-wallpaperengine \
+  --window 0x0x<width>x<height> --scaling fill --silent \
+  --noautomute --no-audio-processing --fps 30 <wallpaper-id-or-path>
+```
+
+- `WPE_MACOS_DESKTOP=1` puts the window at desktop level (behind icons, all Spaces,
+  mouse-transparent, no Dock icon) and pins it to the screen with ~4% overscan so
+  scenes with zoom animations never expose their edges.
+- `WPE_MACOS_SCREEN=<CGDirectDisplayID>` selects the target screen on multi-monitor
+  setups (one process per screen).
+- `--noautomute --no-audio-processing` are required — there is no PulseAudio server
+  on macOS and the automute detector would block forever waiting for one.
+
+For a GUI (Workshop downloads, per-screen management, video/web wallpapers), see the
+companion app [wallpaper-engine-mac](https://github.com/flavus1337/wallpaper-engine-mac),
+which spawns this renderer automatically for scene wallpapers.
+
+---
+
 ## 🚀 Getting Started
 
 ### 1. Get Wallpaper Engine Assets
